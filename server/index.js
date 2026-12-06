@@ -30,7 +30,10 @@ app.post('/api/token', async (request, response) => {
   }
 });
 
-app.listen(3001, '127.0.0.1', (error) => {
+const port = Number(process.env.PORT ?? 3001);
+const host = process.env.PORT ? '0.0.0.0' : '127.0.0.1';
+
+app.listen(port, host, (error) => {
   if (error) throw error;
-  console.log('Token API listening at http://127.0.0.1:3001');
+  console.log(`Token API listening on ${host}:${port}`);
 });
