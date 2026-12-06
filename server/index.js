@@ -8,6 +8,23 @@ if (!serverUrl || !apiKey || !apiSecret) {
 }
 
 const app = express();
+
+// A browser on Vercel asks permission before posting JSON to Render.
+const frontendOrigin = process.env.FRONTEND_ORIGIN;
+if (frontendOrigin) {
+  app.use('/api/token', (request, response, next) => {
+    response.vary('Origin');
+    if (request.get('Origin') !== frontendOrigin) return next();
+
+    response.set('Access-Control-Allow-Origin', frontendOrigin);
+    if (request.method !== 'OPTIONS') return next();
+
+    response.set('Access-Control-Allow-Methods', 'POST');
+    response.set('Access-Control-Allow-Headers', 'Content-Type');
+    return response.status(204).end();
+  });
+}
+
 app.use(express.json({ limit: '4kb' }));
 
 // The join form sends these two strings as JSON. Trim them before signing so
